@@ -1377,13 +1377,20 @@
             tbody.appendChild(tr);
         }
 
+        // Urutkan nama barang secara alfabetis tanpa mengubah urutan/data asli di Firebase.
+        window.sortMasterItemsAZ = function(items) {
+            return [...items].sort((a, b) =>
+                (a.name || '').localeCompare((b.name || ''), 'id', { sensitivity: 'base', numeric: true })
+            );
+        };
+
         window.updateRowItems = function(selectElem) {
             const cat = selectElem.value;
             const row = selectElem.closest('tr');
             const itemSelect = row.querySelector('.row-item');
             itemSelect.innerHTML = '<option value="">Pilih Barang</option>';
             
-            const filtered = window.state.masterItems.filter(m => m.category === cat);
+            const filtered = window.sortMasterItemsAZ(window.state.masterItems.filter(m => m.category === cat));
             filtered.forEach(m => {
                 const opt = document.createElement('option');
                 opt.value = m.name;
@@ -1651,7 +1658,7 @@
             const search = document.getElementById('search-master').value.toLowerCase();
             tbody.innerHTML = '';
 
-            const filtered = window.state.masterItems.filter(m => (m.name || '').toLowerCase().includes(search) || (m.category || '').toLowerCase().includes(search));
+            const filtered = window.sortMasterItemsAZ(window.state.masterItems.filter(m => (m.name || '').toLowerCase().includes(search) || (m.category || '').toLowerCase().includes(search)));
 
             filtered.forEach((m, idx) => {
                 const tr = document.createElement('tr');
@@ -1842,7 +1849,7 @@
             const itemSelect = row.querySelector('.dist-item');
             itemSelect.innerHTML = '<option value="">Pilih Barang</option>';
             
-            const filtered = window.state.masterItems.filter(m => m.category === cat);
+            const filtered = window.sortMasterItemsAZ(window.state.masterItems.filter(m => m.category === cat));
             filtered.forEach(m => {
                 const opt = document.createElement('option');
                 opt.value = m.name;
@@ -2003,7 +2010,7 @@
             
             itemSelect.innerHTML = '<option value="">-- Pilih Barang --</option>';
             if (cat) {
-                const items = window.state.masterItems.filter(m => m.category === cat);
+                const items = window.sortMasterItemsAZ(window.state.masterItems.filter(m => m.category === cat));
                 items.forEach(m => {
                     itemSelect.innerHTML += `<option value="${m.name}">${m.name}</option>`;
                 });
